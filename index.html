@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DILER MOTOR NUSANTARA - Sistem Penjualan & Stok Berbasis Cloud</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="text-slate-800">
+
+  <!-- LOGIN OVERLAY -->
+  <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/90 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 border border-slate-200">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-xl bg-amber-400 flex items-center justify-center text-blue-950 text-2xl font-bold shadow">
+          <i class="fa-solid fa-motorcycle"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold text-blue-950 tracking-tight">DILER MOTOR CLOUD</h1>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
+            <i class="fa-solid fa-cloud text-amber-500"></i> GitHub Cloud Active
+          </span>
+        </div>
+      </div>
+      <p class="text-sm text-slate-500 mb-5">Silakan masuk menggunakan akun staf atau admin diler motor untuk mengelola unit, pelanggan, dan transaksi.</p>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Username</label>
+          <input type="text" id="login-user" value="admin" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-700 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
+          <input type="password" id="login-pass" value="admin123" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-700 outline-none text-sm" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-blue-800 hover:bg-blue-900 text-white font-bold text-sm transition shadow">
+          <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Masuk ke Sistem Cloud
+        </button>
+      </form>
+      <p class="text-xs text-center text-slate-400 mt-4">Default Login: <b>admin</b> / <b>admin123</b></p>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="navy-header text-white shadow-md sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-amber-400 flex items-center justify-center text-blue-950 text-xl font-bold">
+          <i class="fa-solid fa-motorcycle"></i>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span class="font-extrabold text-lg tracking-wide">DILER MOTOR NUSANTARA</span>
+          <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-blue-700/80 border border-blue-500 text-amber-300">
+            <i class="fa-solid fa-cloud"></i> Cloud Active
+          </span>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold bg-blue-700 text-white flex items-center gap-1.5">
+          <i class="fa-solid fa-chart-pie"></i> <span class="hidden md:inline">Dashboard</span>
+        </button>
+        <button onclick="switchTab('motor')" id="nav-motor" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-blue-100 hover:bg-blue-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-motorcycle"></i> <span class="hidden md:inline">Data Motor</span> <span id="badge-motor" class="bg-blue-950 text-xs px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="switchTab('transaksi')" id="nav-transaksi" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-blue-100 hover:bg-blue-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-receipt"></i> <span class="hidden md:inline">Transaksi & Pelanggan</span> <span id="badge-trx" class="bg-blue-950 text-xs px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="switchTab('laporan')" id="nav-laporan" class="nav-btn px-3 py-2 rounded-lg text-sm font-semibold text-blue-100 hover:bg-blue-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-file-pdf"></i> <span class="hidden md:inline">Cetak Laporan PDF</span>
+        </button>
+        <button onclick="logout()" title="Keluar" class="ml-1 w-9 h-9 rounded-lg bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-power-off text-sm"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="view-dashboard" class="space-y-6">
+      <div>
+        <h2 class="text-xl font-extrabold text-slate-800">Ringkasan Operasional & Penjualan Diler Motor</h2>
+        <p class="text-sm text-slate-500">Pemantauan stok unit kendaraan, distribusi kategori, pelanggan, dan omzet penjualan secara real-time di Cloud.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase text-slate-400">TOTAL UNIT TERSEDIA</p>
+            <h3 id="kpi-stok" class="text-3xl font-extrabold text-blue-900 mt-1">0</h3>
+            <p class="text-xs text-emerald-600 font-semibold mt-2"><i class="fa-solid fa-circle-check"></i> Stok Showroom Siap Jual</p>
+          </div>
+          <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-warehouse"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase text-slate-400">UNIT TERJUAL (CASH / KREDIT)</p>
+            <h3 id="kpi-terjual" class="text-2xl font-extrabold text-slate-800 mt-1.5">0 Cash / 0 Kredit</h3>
+            <p class="text-xs text-slate-400 mt-2">Komposisi Metode Pembayaran</p>
+          </div>
+          <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-handshake"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase text-slate-400">CABANG & GUDANG AKTIF</p>
+            <h3 class="text-3xl font-extrabold text-slate-800 mt-1">4</h3>
+            <p class="text-xs text-slate-400 mt-2">Kupang, Soe, Kefamenanu, Atambua</p>
+          </div>
+          <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-sitemap"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase text-slate-400">TOTAL OMZET PENJUALAN</p>
+            <h3 id="kpi-omzet" class="text-2xl font-extrabold text-emerald-700 mt-1.5">Rp 0</h3>
+            <p class="text-xs text-slate-400 mt-2">Akumulasi Harga OTR Terjual</p>
+          </div>
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">
+            Rp
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+          <h3 class="text-base font-bold text-slate-800 mb-4">Sebaran Stok Unit per Cabang Diler</h3>
+          <div class="h-64">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+          <h3 class="text-base font-bold text-slate-800 mb-4">Distribusi Kategori Sepeda Motor</h3>
+          <div class="h-64 flex justify-center">
+            <canvas id="doughnutChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MASTER DATA MOTOR -->
+    <section id="view-motor" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-800">Master Data Unit Sepeda Motor</h2>
+          <p class="text-sm text-slate-500">Kelola katalog kendaraan (Tambah, Ubah, Hapus, Cari, & Filter Real-time)</p>
+        </div>
+        <button onclick="openMotorModal()" class="px-4 py-2.5 rounded-lg bg-blue-800 hover:bg-blue-900 text-white font-bold text-sm shadow flex items-center gap-2 self-start">
+          <i class="fa-solid fa-plus"></i> Tambah Unit Motor Baru
+        </button>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+          <input type="text" id="search-motor" onkeyup="renderMotors()" placeholder="Cari berdasarkan Kode, Tipe Motor, Merk..." class="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-700" />
+        </div>
+        <select id="filter-cabang" onchange="renderMotors()" class="px-3 py-2 rounded-lg border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-700">
+          <option value="">Semua Cabang Diler</option>
+          <option value="Cabang Pusat Kupang">Cabang Pusat Kupang</option>
+          <option value="Cabang Soe">Cabang Soe</option>
+          <option value="Cabang Kefamenanu">Cabang Kefamenanu</option>
+          <option value="Cabang Atambua">Cabang Atambua</option>
+        </select>
+        <select id="filter-kategori" onchange="renderMotors()" class="px-3 py-2 rounded-lg border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-700">
+          <option value="">Semua Kategori</option>
+          <option value="Matic">Matic</option>
+          <option value="Sport">Sport</option>
+          <option value="Cub / Bebek">Cub / Bebek</option>
+          <option value="EV / Listrik">EV / Listrik</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-500">
+              <th class="py-3.5 px-4">NO</th>
+              <th class="py-3.5 px-4">KODE & NAMA MOTOR</th>
+              <th class="py-3.5 px-4">KATEGORI / TAHUN</th>
+              <th class="py-3.5 px-4">WARNA & CABANG DILER</th>
+              <th class="py-3.5 px-4">STOK</th>
+              <th class="py-3.5 px-4">HARGA OTR</th>
+              <th class="py-3.5 px-4 text-center">AKSI</th>
+            </tr>
+          </thead>
+          <tbody id="motor-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRANSAKSI & PELANGGAN -->
+    <section id="view-transaksi" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-800">Data Pelanggan & Transaksi Penjualan</h2>
+          <p class="text-sm text-slate-500">Pencatatan pembeli unit sepeda motor (otomatis memotong stok di Cloud).</p>
+        </div>
+        <button onclick="openTrxModal()" class="px-4 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow flex items-center gap-2 self-start">
+          <i class="fa-solid fa-cart-plus"></i> Input Transaksi Penjualan
+        </button>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-500">
+              <th class="py-3.5 px-4">NO</th>
+              <th class="py-3.5 px-4">NO. FAKTUR & TANGGAL</th>
+              <th class="py-3.5 px-4">DATA PELANGGAN (NIK & HP)</th>
+              <th class="py-3.5 px-4">UNIT MOTOR DIBELI</th>
+              <th class="py-3.5 px-4">METODE</th>
+              <th class="py-3.5 px-4">TOTAL BAYAR</th>
+              <th class="py-3.5 px-4 text-center">AKSI</th>
+            </tr>
+          </thead>
+          <tbody id="trx-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: CETAK LAPORAN PDF -->
+    <section id="view-laporan" class="hidden space-y-4">
+      <div class="flex justify-between items-center no-print">
+        <button onclick="resetDemoData()" class="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs">
+          <i class="fa-solid fa-rotate-left mr-1"></i> Reset Data Default
+        </button>
+        <button onclick="window.print()" class="px-4 py-2.5 rounded-lg bg-blue-800 hover:bg-blue-900 text-white font-bold text-sm shadow flex items-center gap-2">
+          <i class="fa-solid fa-print"></i> Cetak / Simpan sebagai PDF
+        </button>
+      </div>
+
+      <div class="bg-white p-8 rounded-xl border border-slate-200 shadow-sm max-w-5xl mx-auto">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b-4 border-double border-slate-800 pb-5 gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-full bg-blue-950 text-amber-400 flex items-center justify-center font-extrabold text-xl border-2 border-amber-400">
+              DMN
+            </div>
+            <div>
+              <p class="text-xs font-bold tracking-wider text-blue-800 uppercase">PT. NUSANTARA MOTORINDO SEJAHTERA</p>
+              <h1 class="text-xl font-extrabold text-slate-900">MAIN DEALER SEPEDA MOTOR NUSANTARA</h1>
+              <p class="text-xs text-slate-500">Jl. Timor Raya No. 88, Kupang, Nusa Tenggara Timur</p>
+              <p class="text-xs text-slate-500">Sistem Informasi Penjualan & Stok Terpadu Berbasis Cloud | Portal: diler-motor.cloud</p>
+            </div>
+          </div>
+          <div class="text-left sm:text-right text-xs text-slate-600">
+            <p class="font-bold text-slate-900">DOKUMEN RESMI</p>
+            <p id="report-date">Tanggal: 8 Desember 2026</p>
+            <p>Kode: LAP-DMN-CLOUD/2026</p>
+          </div>
+        </div>
+
+        <div class="text-center my-6">
+          <h2 class="text-lg font-extrabold underline text-slate-900 uppercase">LAPORAN REKAPITULASI STOK & PENJUALAN DILER MOTOR</h2>
+          <p class="text-xs text-slate-500 mt-1">Unit Kerja: Seluruh Cabang Diler Motor Nusantara</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div class="border border-slate-300 rounded-lg p-3 text-center">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">TOTAL STOK UNIT</p>
+            <p id="rep-stok" class="text-xl font-extrabold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="border border-slate-300 rounded-lg p-3 text-center">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">PENJUALAN CASH</p>
+            <p id="rep-cash" class="text-xl font-extrabold text-blue-800 mt-1">0</p>
+          </div>
+          <div class="border border-slate-300 rounded-lg p-3 text-center">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">PENJUALAN KREDIT</p>
+            <p id="rep-kredit" class="text-xl font-extrabold text-amber-600 mt-1">0</p>
+          </div>
+          <div class="border border-slate-300 rounded-lg p-3 text-center">
+            <p class="text-[11px] font-bold text-slate-500 uppercase">TOTAL OMZET</p>
+            <p id="rep-omzet" class="text-lg font-extrabold text-emerald-700 mt-1">Rp 0</p>
+          </div>
+        </div>
+
+        <h3 class="text-sm font-bold text-slate-800 mb-2">A. Rekapitulasi Stok Unit Sepeda Motor</h3>
+        <table class="w-full text-left border-collapse border border-slate-300 text-xs mb-6">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700">
+              <th class="border border-slate-300 p-2">No</th>
+              <th class="border border-slate-300 p-2">Kode Unit</th>
+              <th class="border border-slate-300 p-2">Merk & Tipe Motor</th>
+              <th class="border border-slate-300 p-2">Kategori</th>
+              <th class="border border-slate-300 p-2">Cabang</th>
+              <th class="border border-slate-300 p-2 text-center">Stok</th>
+              <th class="border border-slate-300 p-2 text-right">Harga OTR</th>
+            </tr>
+          </thead>
+          <tbody id="rep-motor-body"></tbody>
+        </table>
+
+        <h3 class="text-sm font-bold text-slate-800 mb-2">B. Rekapitulasi Transaksi Penjualan Pelanggan</h3>
+        <table class="w-full text-left border-collapse border border-slate-300 text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700">
+              <th class="border border-slate-300 p-2">No</th>
+              <th class="border border-slate-300 p-2">No. Faktur</th>
+              <th class="border border-slate-300 p-2">Nama Pelanggan</th>
+              <th class="border border-slate-300 p-2">Unit Motor</th>
+              <th class="border border-slate-300 p-2">Metode</th>
+              <th class="border border-slate-300 p-2 text-right">Total Bayar</th>
+            </tr>
+          </thead>
+          <tbody id="rep-trx-body"></tbody>
+        </table>
+
+        <div class="mt-10 flex justify-end">
+          <div class="text-center text-xs">
+            <p>Kupang, 8 Desember 2026</p>
+            <p class="font-bold text-slate-800">Kepala Cabang & Operasional Diler</p>
+            <p class="text-slate-500">PT. Nusantara Motorindo Sejahtera</p>
+            <div class="h-16"></div>
+            <p class="font-bold underline text-slate-900">Ir. Hendra Wijaya, M.M.</p>
+            <p class="text-slate-500">ID Manajer: DMN-2026001</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL TAMBAH/EDIT MOTOR -->
+  <div id="motor-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl overflow-hidden">
+      <div class="navy-header text-white px-6 py-4 flex items-center justify-between">
+        <h3 id="motor-modal-title" class="font-bold text-base">Tambah Unit Motor Baru</h3>
+        <button onclick="closeMotorModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="motor-form" class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+        <input type="hidden" id="motor-id" />
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Kode Unit (Rangka/Mesin)</label>
+          <input type="text" id="motor-kode" placeholder="MTR-HND-001" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Merk & Tipe Motor</label>
+          <input type="text" id="motor-nama" placeholder="Honda Vario 160 ABS" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Kategori</label>
+          <select id="motor-kategori" class="w-full px-3 py-2 rounded-lg border border-slate-300">
+            <option value="Matic">Matic</option>
+            <option value="Sport">Sport</option>
+            <option value="Cub / Bebek">Cub / Bebek</option>
+            <option value="EV / Listrik">EV / Listrik</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Tahun Perakitan</label>
+          <input type="number" id="motor-tahun" value="2026" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Warna Utama</label>
+          <input type="text" id="motor-warna" placeholder="Matte Black" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Cabang Diler</label>
+          <select id="motor-cabang" class="w-full px-3 py-2 rounded-lg border border-slate-300">
+            <option value="Cabang Pusat Kupang">Cabang Pusat Kupang</option>
+            <option value="Cabang Soe">Cabang Soe</option>
+            <option value="Cabang Kefamenanu">Cabang Kefamenanu</option>
+            <option value="Cabang Atambua">Cabang Atambua</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Harga OTR (Rp)</label>
+          <input type="number" id="motor-harga" placeholder="29500000" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Jumlah Stok (Unit)</label>
+          <input type="number" id="motor-stok" placeholder="10" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div class="sm:col-span-2 flex justify-end gap-2 mt-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeMotorModal()" class="px-4 py-2 rounded-lg border border-slate-300 font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-blue-800 hover:bg-blue-900 text-white font-bold">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TRANSAKSI PENJUALAN -->
+  <div id="trx-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl overflow-hidden">
+      <div class="bg-emerald-800 text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="font-bold text-base">Input Transaksi Penjualan Motor</h3>
+        <button onclick="closeTrxModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="trx-form" class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">NIK Pelanggan (16 Digit)</label>
+          <input type="text" id="trx-nik" placeholder="5371012005980001" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Pelanggan</label>
+          <input type="text" id="trx-pelanggan" placeholder="Yohanes Lerrick" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nomor HP / WhatsApp</label>
+          <input type="text" id="trx-hp" placeholder="081234567890" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Pilih Unit Sepeda Motor</label>
+          <select id="trx-motor-id" required class="w-full px-3 py-2 rounded-lg border border-slate-300"></select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Metode Pembayaran</label>
+          <select id="trx-metode" class="w-full px-3 py-2 rounded-lg border border-slate-300">
+            <option value="Cash">Cash / Tunai</option>
+            <option value="Kredit">Kredit / Leasing</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Tanggal Transaksi</label>
+          <input type="date" id="trx-tanggal" value="2026-12-08" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div class="sm:col-span-2 flex justify-end gap-2 mt-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeTrxModal()" class="px-4 py-2 rounded-lg border border-slate-300 font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold">Proses Transaksi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MEMUAT FILE DATA.JS DAN APP.JS TERPISAH -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
