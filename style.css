@@ -1,0 +1,23 @@
+/* style.css - Custom Stylesheet Aplikasi Diler Motor Cloud */
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #f1f5f9;
+}
+
+.navy-header {
+  background-color: #16327a;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background-color: white !important;
+  }
+  #view-laporan {
+    display: block !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
